@@ -59,6 +59,10 @@ internal class AndroidAudioWorker(
             try {
                 if (_track.playState == AudioTrack.PLAYSTATE_PLAYING) {
                     val samplesFromBuffer = _output.read(_buffer, 0, _buffer.size)
+                    if (samplesFromBuffer == 0) {
+                        Thread.sleep(10L)
+                        continue
+                    }
                     if (_previousPosition == -1) {
                         _previousPosition = _track.playbackHeadPosition
                         _track.getTimestamp(_timestamp)

@@ -107,11 +107,17 @@ internal class AndroidSynthOutput(
         (samplesPlayed as EventEmitterOfT<Double>).trigger(samples.toDouble())
     }
 
-    fun read(buffer: FloatArray, offset: Int, sampleCount: Int): Int {
-        val read = Float32Array(sampleCount.toDouble())
-        val actual = _circularBuffer.read(read, 0.0, min(read.length, _circularBuffer.count))
+    private var _readBuffer: Float32Array? = null
 
-        read.data.copyInto(buffer, offset, 0, sampleCount)
+    fun read(buffer: FloatArray, offset: Int, sampleCount: Int): Int {
+        var readBuf = _readBuffer
+        if (readBuf == null || readBuf.length < sampleCount) {
+            readBuf = Float32Array(sampleCount.toDouble())
+            _readBuffer = readBuf
+        }
+        val actual = _circularBuffer.read(readBuf, 0.0, min(readBuf.length, _circularBuffer.count))
+
+        readBuf.data.copyInto(buffer, offset, 0, sampleCount)
         requestBuffers()
 
         return actual.toInt()
